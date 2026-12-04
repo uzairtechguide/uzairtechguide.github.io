@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Termux SAF Launcher — UzairTechGuide</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Montserrat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --bg-dark:#0f1113;
+  --panel-dark:#15181a;
+  --panel-dark-2:#1c2023;
+  --text-light:#eef1f3;
+  --muted-light:#bfc7cb;
+  --accent:#ff7a2d;
+  --accent-2:#1db954;
+  --accent-glow:rgba(255,122,45,0.18);
+  --green-glow:rgba(29,185,84,0.15);
+  --bg-light:#f6f7f8;
+  --panel-light:#ffffff;
+  --panel-light-2:#f0f2f4;
+  --text-dark:#111214;
+  --muted-dark:#6b6f73;
+  --radius-md:14px;
+  --radius-sm:8px;
+  --shadow-dark:0 8px 24px rgba(3,6,8,0.4);
+  --shadow-light:0 8px 24px rgba(16,24,32,0.08);
+  --transition:220ms cubic-bezier(.2,.9,.3,1);
+  --max-width:780px;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  font-family:"Roboto",system-ui,Arial,sans-serif;
+  background:var(--bg-dark);
+  color:var(--text-light);
+  transition:background .3s,color .3s;
+  min-height:100vh;
+}
+
+body.light{
+  background:var(--bg-light);
+  color:var(--text-dark);
+}
+
+/* Top controls */
+.top-controls{
+  position:fixed;
+  top:10px;
+  right:10px;
+  display:flex;
+  gap:10px;
+  z-index:1200;
+}
+
+.control-btn{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,0.06);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:inherit;
+  transition:background .2s,transform .2s;
+}
+
+.control-btn:hover{
+  transform:translateY(-2px);
+}
+
+body.light .control-btn{
+  background:#fff;
+  box-shadow:var(--shadow-dark);
+}
+
+/* Header */
+.header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:"Montserrat",sans-serif;
+  font-weight:600;
+  font-size:1.2rem;
+  background:rgba(255,255,255,0.02);
+  backdrop-filter:blur(10px);
+  box-shadow:0 2px 8px rgba(0,0,0,0.15);
+  z-index:1000;
+}
+
+.header-accent{
+  color:var(--accent);
+}
+
+body.light .header{
+  background:#fff;
+  box-shadow:var(--shadow-light);
+}
+
+/* Hamburger */
+.hamburger{
+  height:36px;
+  width:36px;
+  padding:6px 10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  background:transparent;
+  border:none;
+  cursor:pointer;
+}
+
+.hamburger span{
+  width:16px;
+  height:2.5px;
+  background:var(--accent-2);
+  border-radius:2px;
+  margin:1.5px 0;
+  transition:all .3s ease;
+}
+
+.hamburger.open span:nth-child(1){
+  transform:rotate(45deg) translate(2px,2px);
+}
+
+.hamburger.open span:nth-child(2){
+  opacity:0;
+}
+
+.hamburger.open span:nth-child(3){
+  transform:rotate(-45deg) translate(3px,-3px);
+}
+
+/* Side navigation */
+.side-nav{
+  position:fixed;
+  top:0;
+  right:-320px;
+  width:300px;
+  height:100vh;
+  background:var(--panel-dark);
+  padding:70px 20px;
+  transition:right .3s;
+  z-index:1100;
+  border-left:1px solid rgba(255,255,255,0.05);
+}
+
+.side-nav.open{
+  right:0;
+}
+
+body.light .side-nav{
+  background:var(--panel-light);
+}
+
+.side-links a{
+  display:block;
+  padding:10px 12px;
+  color:inherit;
+  text-decoration:none;
+  font-weight:600;
+  border-radius:10px;
+  transition:background .2s;
+}
+
+.side-links a:hover{
+  background:rgba(255,255,255,0.06);
+  color:var(--accent);
+}
+
+body.light .side-links a:hover{
+  background:rgba(0,0,0,0.05);
+  color:var(--accent-2);
+}
+
+.side-close{
+  position:absolute;
+  top:10px;
+  left:10px;
+  font-size:28px;
+  background:none;
+  border:none;
+  color:inherit;
+  cursor:pointer;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s;
+  z-index:1050;
+}
+
+.overlay.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* Main and hero */
+main{
+  max-width:var(--max-width);
+  margin:0 auto;
+  padding:80px 20px 60px;
+}
+
+.hero{
+  text-align:center;
+  padding:48px 0 36px;
+}
+
+.hero-badge{
+  display:inline-block;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--accent-2);
+  background:var(--green-glow);
+  border:1px solid rgba(29,185,84,0.25);
+  padding:4px 14px;
+  border-radius:100px;
+  margin-bottom:18px;
+}
+
+.hero h1{
+  font-family:"Montserrat",sans-serif;
+  font-size:clamp(1.8rem,5vw,2.8rem);
+  font-weight:700;
+  line-height:1.15;
+  margin-bottom:14px;
+  letter-spacing:-.02em;
+}
+
+.hero h1 em{
+  font-style:normal;
+  color:var(--accent);
+}
+
+.hero p{
+  color:var(--muted-light);
+  font-size:1rem;
+  max-width:520px;
+  margin:0 auto;
+  line-height:1.65;
+}
+
+body.light .hero p{
+  color:var(--muted-dark);
+}
+
+/* Cards */
+.card{
+  background:var(--panel-dark);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-md);
+  padding:28px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow-dark);
+}
+
+body.light .card{
+  background:var(--panel-light);
+  border-color:rgba(0,0,0,0.07);
+  box-shadow:var(--shadow-light);
+}
+
+.card-title{
+  font-family:"Montserrat",sans-serif;
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.section-title{
+  font-family:"Montserrat",sans-serif;
+  font-size:1rem;
+  font-weight:700;
+  color:var(--text-light);
+  margin-bottom:12px;
+}
+
+body.light .section-title{
+  color:var(--text-dark);
+}
+
+.step-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:var(--accent);
+  color:#fff;
+  font-size:.65rem;
+  font-weight:700;
+  font-family:"Montserrat",sans-serif;
+  flex-shrink:0;
+}
+
+/* YouTube video */
+.video-card{
+  padding:24px;
+  overflow:hidden;
+}
+
+.video-card .card-title{
+  margin-bottom:16px;
+}
+
+.video-frame{
+  position:relative;
+  width:100%;
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  border-radius:13px;
+  background:#090b0c;
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:
+    0 12px 28px rgba(0,0,0,0.28),
+    0 0 0 1px rgba(255,122,45,0.05);
+}
+
+.video-frame::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+.video-frame iframe{
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+.video-caption{
+  margin-top:12px;
+  color:var(--muted-light);
+  font-size:.78rem;
+  line-height:1.55;
+  text-align:center;
+}
+
+body.light .video-caption{
+  color:var(--muted-dark);
+}
+
+/* Form */
+label{
+  display:block;
+  font-size:.82rem;
+  font-weight:500;
+  color:var(--muted-light);
+  margin-bottom:6px;
+}
+
+body.light label{
+  color:var(--muted-dark);
+}
+
+.field{
+  margin-bottom:16px;
+}
+
+.field:last-child{
+  margin-bottom:0;
+}
+
+.two-col{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.input{
+  width:100%;
+  padding:11px 14px;
+  background:var(--panel-dark-2);
+  border:1px solid rgba(255,255,255,0.09);
+  border-radius:var(--radius-sm);
+  color:var(--text-light);
+  font-family:"JetBrains Mono",monospace;
+  font-size:.85rem;
+  transition:border-color .2s,box-shadow .2s;
+  outline:none;
+}
+
+body.light .input{
+  background:var(--panel-light-2);
+  border-color:rgba(0,0,0,0.12);
+  color:var(--text-dark);
+}
+
+.input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-glow);
+}
+
+textarea.input{
+  resize:vertical;
+  min-height:110px;
+  line-height:1.35;
+}
+
+select.input{
+  cursor:pointer;
+}
+
+.mono{
+  font-family:"JetBrains Mono",monospace;
+}
+
+.chk{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:.84rem;
+  color:var(--muted-light);
+  margin:0;
+  cursor:pointer;
+}
+
+body.light .chk{
+  color:var(--muted-dark);
+}
+
+.chk input{
+  width:16px;
+  height:16px;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+
+.range{
+  width:100%;
+  accent-color:var(--accent);
+}
+
+.val{
+  font-family:"JetBrains Mono",monospace;
+  font-size:.8rem;
+  color:var(--accent-2);
+}
+
+/* Swatches */
+.swatches{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.swatch{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:2px solid transparent;
+  cursor:pointer;
+  transition:transform .15s;
+}
+
+.swatch:hover{
+  transform:scale(1.08);
+}
+
+.swatch.active{
+  border-color:var(--text-light);
+  box-shadow:0 0 0 3px var(--accent-glow);
+}
+
+body.light .swatch.active{
+  border-color:var(--text-dark);
+}
+
+/* Chips and rows */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:16px;
+}
+
+.chip{
+  padding:7px 12px;
+  border-radius:100px;
+  font-size:.76rem;
+  font-family:"JetBrains Mono",monospace;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.03);
+  color:var(--muted-light);
+  cursor:pointer;
+  transition:border-color .2s,color .2s;
+}
+
+.chip:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+body.light .chip{
+  border-color:rgba(0,0,0,0.1);
+  color:var(--muted-dark);
+  background:rgba(0,0,0,0.03);
+}
+
+.row-item{
+  background:var(--panel-dark-2);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:10px;
+  display:grid;
+  gap:8px;
+}
+
+.row-item.is-root{
+  border-color:rgba(255,122,45,0.35);
+}
+
+body.light .row-item{
+  background:var(--panel-light-2);
+  border-color:rgba(0,0,0,0.06);
+}
+
+.row-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.row-top .input{
+  flex:1;
+}
+
+.badge-root{
+  font-family:"JetBrains Mono",monospace;
+  font-size:.66rem;
+  font-weight:700;
+  color:var(--accent);
+  border:1px solid rgba(255,122,45,0.5);
+  border-radius:6px;
+  padding:3px 6px;
+  letter-spacing:.06em;
+}
+
+.icon-btn{
+  background:none;
+  border:none;
+  color:var(--muted-light);
+  cursor:pointer;
+  font-size:1rem;
+  padding:6px;
+  border-radius:6px;
+}
+
+.icon-btn:hover{
+  color:#ff5c5c;
+  background:rgba(255,92,92,0.1);
+}
+
+.warn{
+  font-size:.8rem;
+  line-height:1.6;
+  color:var(--accent);
+  background:rgba(255,122,45,0.08);
+  border:1px solid rgba(255,122,45,0.3);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  margin-bottom:14px;
+}
+
+.warn[hidden]{
+  display:none;
+}
+
+/* Preview */
+.preview{
+  background:#0b0d0e;
+  border-radius:var(--radius-sm);
+  padding:18px 20px;
+  overflow-x:auto;
+  min-height:180px;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.82rem;
+  line-height:1.45;
+  white-space:pre;
+}
+
+.preview div{
+  min-height:1.45em;
+}
+
+.preview .b{
+  font-weight:700;
+}
+
+.preview-hint{
+  font-size:.74rem;
+  color:rgba(191,199,203,0.5);
+  margin-top:10px;
+}
+
+body.light .preview-hint{
+  color:rgba(107,111,115,0.6);
+}
+
+/* Buttons */
+.btn{
+  padding:11px 18px;
+  border:none;
+  border-radius:var(--radius-sm);
+  font-family:"Montserrat",sans-serif;
+  font-weight:700;
+  font-size:.88rem;
+  cursor:pointer;
+  color:#fff;
+  transition:filter .2s,transform .15s;
+}
+
+.btn:hover{
+  filter:brightness(1.1);
+  transform:translateY(-1px);
+}
+
+.btn-accent{
+  background:var(--accent);
+  box-shadow:0 4px 18px rgba(255,122,45,0.3);
+}
+
+.btn-green{
+  background:var(--accent-2);
+  box-shadow:0 4px 14px rgba(29,185,84,0.3);
+}
+
+.btn-ghost{
+  background:rgba(255,255,255,0.06);
+  color:var(--text-light);
+}
+
+body.light .btn-ghost{
+  background:var(--panel-light-2);
+  color:var(--text-dark);
+}
+
+.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px;
+}
+
+/* Steps and FAQ */
+.steps{
+  display:grid;
+  gap:12px;
+}
+
+.step-card{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:14px 16px;
+  border-radius:12px;
+  background:var(--panel-dark-2);
+  border:1px solid rgba(255,255,255,0.06);
+}
+
+body.light .step-card{
+  background:var(--panel-light-2);
+  border-color:rgba(0,0,0,0.06);
+}
+
+.step-card strong{
+  display:block;
+  font-family:"Montserrat",sans-serif;
+  margin-bottom:4px;
+}
+
+.step-card p{
+  font-size:.88rem;
+  line-height:1.7;
+  color:var(--muted-light);
+}
+
+body.light .step-card p{
+  color:var(--muted-dark);
+}
+
+.qa{
+  display:grid;
+  gap:10px;
+}
+
+.qa-item{
+  padding:14px 16px;
+  border-radius:12px;
+  background:var(--panel-dark-2);
+  border:1px solid rgba(255,255,255,0.06);
+}
+
+body.light .qa-item{
+  background:var(--panel-light-2);
+  border-color:rgba(0,0,0,0.06);
+}
+
+.qa-item h3{
+  font-size:.92rem;
+  font-family:"Montserrat",sans-serif;
+  margin-bottom:8px;
+}
+
+.qa-item p{
+  font-size:.88rem;
+  line-height:1.7;
+  color:var(--muted-light);
+}
+
+body.light .qa-item p{
+  color:var(--muted-dark);
+}
+
+.long-content{
+  margin-top:18px;
+  display:grid;
+  gap:16px;
+}
+
+.note{
+  font-size:.77rem;
+  color:rgba(191,199,203,0.5);
+  line-height:1.6;
+  text-align:center;
+  padding:0 10px;
+}
+
+body.light .note{
+  color:rgba(107,111,115,0.6);
+}
+
+.note a{
+  color:var(--accent);
+  text-decoration:none;
+}
+
+.note a:hover{
+  text-decoration:underline;
+}
+
+code{
+  font-family:"JetBrains Mono",monospace;
+  font-size:.82rem;
+  color:var(--accent-2);
+}
+
+/* Footer */
+.footer{
+  text-align:center;
+  padding:30px 20px;
+  color:var(--muted-light);
+  border-top:1px solid rgba(255,255,255,0.1);
+  margin-top:30px;
+}
+
+body.light .footer{
+  color:var(--muted-dark);
+  border-top-color:rgba(0,0,0,0.1);
+}
+
+.footer-inner{
+  display:inline-block;
+  background:rgba(0,0,0,0.4);
+  border-radius:12px;
+  padding:10px 20px;
+  box-shadow:0 0 10px rgba(0,0,0,0.4);
+}
+
+body.light .footer-inner{
+  background:rgba(255,255,255,0.8);
+  border:1px solid rgba(0,0,0,0.08);
+}
+
+.footer-inner p{
+  margin:0;
+  font-size:.85rem;
+}
+
+.footer a{
+  color:#00a8ff;
+  text-decoration:none;
+  margin:0 6px;
+  font-weight:500;
+}
+
+body.light .footer a{
+  color:var(--accent-2);
+}
+
+.footer a:hover{
+  text-decoration:underline;
+}
+
+/* ===== SAF-specific additions ===== */
+.code-block{
+  background:#0b0d0e;
+  border-radius:var(--radius-sm);
+  padding:16px 18px;
+  overflow-x:auto;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.78rem;
+  line-height:1.5;
+  color:#d6e2e8;
+  white-space:pre;
+  max-height:340px;
+  border:1px solid rgba(255,255,255,0.05);
+}
+
+body.light .code-block{
+  background:#1b1e21;
+  color:#eef1f3;
+}
+
+.copy-status{
+  font-size:.8rem;
+  margin-top:10px;
+  min-height:1.2em;
+  color:var(--accent-2);
+  font-weight:600;
+}
+
+.copy-status.err{
+  color:#ff5c5c;
+}
+
+.copy-status.warn-txt{
+  color:var(--accent);
+}
+
+.fallback-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.7);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:1300;
+}
+
+.fallback-modal[hidden]{
+  display:none;
+}
+
+.fallback-box{
+  background:var(--panel-dark);
+  border-radius:var(--radius-md);
+  padding:20px;
+  width:100%;
+  max-width:640px;
+  box-shadow:var(--shadow-dark);
+}
+
+body.light .fallback-box{
+  background:var(--panel-light);
+}
+
+.fallback-box textarea{
+  width:100%;
+  min-height:240px;
+  font-size:.74rem;
+  margin:12px 0;
+}
+
+.tip-list{
+  padding-left:20px;
+  display:grid;
+  gap:8px;
+  color:var(--muted-light);
+  font-size:.88rem;
+  line-height:1.7;
+}
+
+body.light .tip-list{
+  color:var(--muted-dark);
+}
+
+.warn-box{
+  font-size:.82rem;
+  line-height:1.6;
+  color:var(--accent);
+  background:rgba(255,122,45,0.08);
+  border:1px solid rgba(255,122,45,0.3);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  margin-top:14px;
+}
+
+.ok-box{
+  font-size:.82rem;
+  line-height:1.6;
+  color:var(--accent-2);
+  background:rgba(29,185,84,0.08);
+  border:1px solid rgba(29,185,84,0.3);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  margin-top:14px;
+}
+
+.two-col-wrap{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.mini-card{
+  background:var(--panel-dark-2);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:12px;
+  padding:14px;
+}
+
+body.light .mini-card{
+  background:var(--panel-light-2);
+  border-color:rgba(0,0,0,0.06);
+}
+
+.mini-card strong{
+  display:block;
+  font-family:"Montserrat",sans-serif;
+  font-size:.86rem;
+  margin-bottom:6px;
+}
+
+.mini-card p{
+  font-size:.82rem;
+  line-height:1.6;
+  color:var(--muted-light);
+}
+
+body.light .mini-card p{
+  color:var(--muted-dark);
+}
+
+/* Mobile layout improvements */
+@media(max-width:540px){
+  main{
+    padding:72px 12px 42px;
+  }
+
+  .hero{
+    padding:38px 4px 28px;
+  }
+
+  .hero p{
+    font-size:.92rem;
+  }
+
+  .card{
+    padding:20px 16px;
+    margin-bottom:14px;
+  }
+
+  .video-card{
+    padding:16px;
+    margin-bottom:14px;
+  }
+
+  .video-card .card-title{
+    margin-bottom:13px;
+  }
+
+  .video-frame{
+    border-radius:10px;
+  }
+
+  .video-caption{
+    font-size:.73rem;
+    padding:0 4px;
+  }
+
+  .preview{
+    padding:15px 14px;
+    font-size:.74rem;
+  }
+
+  .row-top{
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+
+  .row-top .input{
+    min-width:calc(100% - 48px);
+  }
+
+  .row-top .icon-btn{
+    margin-left:auto;
+  }
+
+  .btn{
+    flex:1 1 auto;
+  }
+
+  .two-col-wrap{
+    grid-template-columns:1fr;
+  }
+
+  .code-block{
+    font-size:.7rem;
+  }
+
+  .footer{
+    padding:24px 14px;
+  }
+
+  .footer-inner{
+    max-width:100%;
+    padding:10px 14px;
+  }
+}
+
+/* Tablet */
+@media(min-width:541px) and (max-width:1024px){
+  main{
+    max-width:720px;
+  }
+}
+
+/* Desktop */
+@media(min-width:1025px){
+  :root{
+    --max-width:860px;
+  }
+
+  .hero h1{
+    font-size:3rem;
+  }
+}
+
+@media(max-width:360px){
+  .top-controls{
+    right:7px;
+    gap:6px;
+  }
+
+  .control-btn{
+    width:38px;
+    height:38px;
+  }
+
+  .hamburger{
+    width:34px;
+  }
+
+  .hero h1{
+    font-size:1.75rem;
+  }
+
+  .video-card{
+    padding:13px;
+  }
+}
+</style>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H4XLYPLRZ2"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+
+function gtag(){
+  dataLayer.push(arguments);
+}
+
+gtag('js',new Date());
+gtag('config','G-H4XLYPLRZ2');
+</script>
+</head>
+
+<body>
+
+<div class="top-controls">
+  <button
+    id="theme-toggle"
+    class="control-btn"
+    title="Toggle theme"
+    aria-label="Toggle color theme"
+    aria-pressed="false">
+  </button>
+
+  <button
+    id="hamburger-btn"
+    class="hamburger"
+    title="Menu"
+    aria-label="Open menu"
+    aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</div>
+
+<header class="header">
+  <span>Uzair<span class="header-accent">Tech</span>Guide</span>
+</header>
+
+<aside id="side-nav" class="side-nav" aria-hidden="true">
+  <button id="side-close" class="side-close" aria-label="Close menu">×</button>
+  <nav class="side-links" aria-label="Main navigation"></nav>
+</aside>
+
+<div id="overlay" class="overlay" hidden></div>
+
+<main>
+  <div class="hero">
+    <div class="hero-badge">Termux · Bash · Android SAF</div>
+
+    <h1>
+      Open Android <em>Files</em><br />
+      from Termux in one command
+    </h1>
+
+    <p>
+      Copy one installer, paste it into Termux, and get a reusable
+      <code>saf_open</code> command that launches Android's stock Files app
+      (DocumentsUI) on most devices.
+    </p>
+  </div>
+
+  <!-- Featured YouTube tutorial -->
+  <div class="card video-card">
+    <div class="card-title">Watch the tutorial</div>
+
+    <div class="video-frame">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/jOzC4mDxflc?rel=0&modestbranding=1"
+        title="Termux SAF Launcher tutorial by UzairTechGuide"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <p class="video-caption">
+      Follow the video to install the launcher and test it on your device.
+    </p>
+  </div>
+
+  <!-- Step 1: what it does -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">1</span>
+      What this tool does
+    </div>
+
+    <p class="section-subtitle" style="color:var(--muted-light);font-size:.9rem;line-height:1.7">
+      Termux is a terminal app, and Android does not give it a direct button to
+      open the Files app. This installer adds two commands to your
+      <code>~/.bashrc</code>:
+    </p>
+
+    <div class="two-col-wrap" style="margin-top:14px">
+      <div class="mini-card">
+        <strong>saf_banner</strong>
+        <p>Clears the screen and prints the UzairTechGuide branding and channel link.</p>
+      </div>
+      <div class="mini-card">
+        <strong>saf_open</strong>
+        <p>Tries up to three Android launch methods until one opens Files, and prints what happened at each step.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: copy the installer -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">2</span>
+      Copy the installer
+    </div>
+
+    <p style="color:var(--muted-light);font-size:.9rem;line-height:1.7;margin-bottom:14px">
+      Press the button below. It copies the entire installer in one go, including
+      every line. You do not need to select anything by hand.
+    </p>
+
+    <div class="code-block" id="installer-preview" aria-label="Installer script preview"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" id="copy-installer" type="button">
+        Copy entire installer
+      </button>
+      <button class="btn btn-ghost" id="show-manual" type="button">
+        Show manual copy box
+      </button>
+    </div>
+
+    <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+
+    <div class="warn-box">
+      <strong>Copy failed?</strong> Some phone browsers block automatic copying.
+      The button then tries three methods in a row, and if all of them fail,
+      it opens a box where you can long-press and copy the text yourself.
+    </div>
+  </div>
+
+  <!-- Step 3: install in Termux -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">3</span>
+      Install in Termux
+    </div>
+
+    <div class="steps">
+      <div class="step-card">
+        <span class="step-num">1</span>
+        <div>
+          <strong>Open Termux</strong>
+          <p>Open the Termux app. Wait until you see the <code>$</code> prompt.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">2</span>
+        <div>
+          <strong>Paste with a long press</strong>
+          <p>
+            Long-press on the terminal screen, then tap <strong>Paste</strong>.
+            On some keyboards you can also use the paste option in the top bar.
+            Check that the text begins with <code>sed -i</code> and ends with
+            <code>Saved to ~/.bashrc</code>.
+          </p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">3</span>
+        <div>
+          <strong>Press Enter</strong>
+          <p>
+            Press Enter once. The installer writes the functions into
+            <code>~/.bashrc</code>, loads them, and shows the banner. You should
+            see a green line: <code>[OK] Saved to ~/.bashrc!</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <span class="step-num">4</span>
+        <div>
+          <strong>Launch Files</strong>
+          <p>
+            Type <code>saf_open</code> and press Enter. Android should open its
+            Files app. The screen shows each method it tries.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ok-box">
+      The installer does <strong>not</strong> open Files on its own. It only
+      installs the command. Run <code>saf_open</code> when you want to open Files.
+    </div>
+  </div>
+
+  <!-- Step 4: understand the output -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">4</span>
+      Reading the output
+    </div>
+
+    <ul class="tip-list">
+      <li><strong>[1/3] Trying:</strong> the first launch method is running. The command is printed below it.</li>
+      <li><strong>-&gt; …</strong> (grey text) any message Android returned. Warnings here are normal.</li>
+      <li><strong>[OK] SAF launched on method N!</strong> Files opened. You can stop there.</li>
+      <li><strong>[FAIL rc=…]</strong> that method did not work. The script moves on to the next one.</li>
+      <li><strong>[!] Could not launch SAF on this ROM.</strong> all three methods failed. See the troubleshooting section below.</li>
+    </ul>
+  </div>
+
+  <!-- Step 5: troubleshooting -->
+  <div class="card">
+    <div class="card-title">
+      <span class="step-num">5</span>
+      If it does not open
+    </div>
+
+    <div class="qa">
+      <div class="qa-item">
+        <h3>saf_open: command not found</h3>
+        <p>
+          The functions did not load. Run <code>source ~/.bashrc</code> and try
+          again. If it still fails, run the installer once more. It replaces the
+          old section, so running it twice is safe.
+        </p>
+      </div>
+
+      <div class="qa-item">
+        <h3>I use zsh, not bash</h3>
+        <p>
+          The installer writes to <code>~/.bashrc</code>. Zsh reads
+          <code>~/.zshrc</code> instead. Run <code>source ~/.bashrc</code> in
+          each session, or copy the same block into <code>~/.zshrc</code>.
+        </p>
+      </div>
+
+      <div class="qa-item">
+        <h3>The banner looks broken or the box lines wrap</h3>
+        <p>
+          Turn your phone sideways, or make the terminal font smaller. The
+          banner is designed for narrow portrait screens, but very small text
+          settings can still cause wrapping.
+        </p>
+      </div>
+
+      <div class="qa-item">
+        <h3>Android shows an app chooser or opens a different app</h3>
+        <p>
+          Some ROMs route the request to a third-party file manager. This is
+          expected. Pick <strong>Files</strong> and tap <strong>Always</strong> if
+          you want it to remember your choice.
+        </p>
+      </div>
+
+      <div class="qa-item">
+        <h3>All three methods fail</h3>
+        <p>
+          Some custom ROMs and tightly locked devices block these launch
+          routes. Open the Files app from your app drawer manually. You can
+          still use Termux storage with <code>termux-setup-storage</code>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 6: about -->
+  <div class="long-content">
+    <div class="card">
+      <div class="section-title">Your browser never stores the script</div>
+      <p style="color:var(--muted-light);font-size:.9rem;line-height:1.7">
+        This page only builds the text you copy. It does not save, send, or
+        upload anything. The copy button works entirely in your browser.
+      </p>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:28px">
+    Built for Termux users on UzairTechGuide.
+  </p>
+</main>
+
+<footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <small>© 2026 UzairTechGuide - All Rights Reserved.</small>
+
+    <p>
+      <a href="/legal/privacy-policy">Privacy Policy</a> |
+      <a href="/legal/terms-of-service">Terms of Use</a> |
+      <a href="/legal/contact">Contact</a>
+    </p>
+  </div>
+</footer>
+
+<!-- Manual copy fallback modal -->
+<div class="fallback-modal" id="fallback-modal" hidden>
+  <div class="fallback-box" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="section-title" id="fb-title">Manual copy</div>
+    <p style="font-size:.85rem;color:var(--muted-light);line-height:1.6">
+      Tap inside the box, press <strong>Select all</strong>, then <strong>Copy</strong>.
+      On Android, long-press the text and choose Select all.
+    </p>
+    <textarea class="input mono" id="fallback-text" readonly spellcheck="false"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-accent" id="fallback-select" type="button">Select all</button>
+      <button class="btn btn-ghost" id="fallback-close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ THEME + NAV (unchanged from template) ============ */
+(function(){
+  const THEME_KEY='utg_theme';
+  const body=document.body;
+  const themeBtn=document.getElementById('theme-toggle');
+  const burger=document.getElementById('hamburger-btn');
+  const nav=document.getElementById('side-nav');
+  const overlay=document.getElementById('overlay');
+  const closeBtn=document.getElementById('side-close');
+
+  const SVG={
+    moon:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>',
+    sun:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3z"/></svg>'
+  };
+
+  function applyTheme(mode){
+    const light=mode==='light';
+    body.classList.toggle('light',light);
+    themeBtn.innerHTML=light?SVG.sun:SVG.moon;
+    themeBtn.title=light?'Switch to dark':'Switch to light';
+    themeBtn.setAttribute('aria-pressed',String(light));
+    try{ localStorage.setItem(THEME_KEY,mode); }catch(e){}
+  }
+
+  let saved=null;
+  try{ saved=localStorage.getItem(THEME_KEY); }catch(e){}
+  if(!saved){
+    saved=window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark';
+  }
+  applyTheme(saved);
+
+  themeBtn.addEventListener('click',()=>{
+    applyTheme(body.classList.contains('light')?'dark':'light');
+  });
+
+  function openSide(){
+    burger.classList.add('open');
+    nav.classList.add('open');
+    overlay.hidden=false;
+    overlay.classList.add('show');
+    burger.setAttribute('aria-expanded','true');
+    nav.setAttribute('aria-hidden','false');
+  }
+
+  function closeSide(){
+    burger.classList.remove('open');
+    nav.classList.remove('open');
+    overlay.classList.remove('show');
+    setTimeout(()=>{ overlay.hidden=true; },220);
+    burger.setAttribute('aria-expanded','false');
+    nav.setAttribute('aria-hidden','true');
+  }
+
+  burger.addEventListener('click',event=>{
+    event.stopPropagation();
+    nav.classList.contains('open') ? closeSide() : openSide();
+  });
+
+  closeBtn.addEventListener('click',closeSide);
+  overlay.addEventListener('click',closeSide);
+
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && nav.classList.contains('open')){
+      closeSide();
+    }
+  });
+
+  fetch('/components/nav.html')
+    .then(response=>response.text())
+    .then(html=>{
+      const links=document.querySelector('.side-links');
+      if(links){ links.innerHTML=html; }
+    })
+    .catch(()=>{});
+
+  fetch('/components/footer.html')
+    .then(response=>response.text())
+    .then(html=>{
+      const footer=document.querySelector('.footer-inner');
+      if(footer){ footer.innerHTML=html; }
+    })
+    .catch(()=>{});
+})();
+
+/* ============ SAF INSTALLER + ROBUST COPY ============ */
+(function(){
+
+  /* The exact installer script, stored as an array of lines so it can be
+     joined with real newlines regardless of how the page is rendered. */
+  const INSTALLER_LINES=[
+    "sed -i '/# UzairTechGuide SAF/,$d' ~/.bashrc 2>/dev/null; cat << 'EOF' >> ~/.bashrc",
+    "# UzairTechGuide SAF",
+    "saf_banner() {",
+    "  clear",
+    "  local C='\\033[1;36m' M='\\033[1;35m' Y='\\033[1;33m' G='\\033[1;32m' R='\\033[1;31m' W='\\033[1;37m' N='\\033[0m'",
+    "  printf \"${C}\"",
+    "  cat << 'ART'",
+    " _   _ _____  ____ ",
+    "| | | |_   _|/ ___|",
+    "| | | | | | | |  _ ",
+    "| |_| | | | | |_| |",
+    " \\___/  |_|  \\____|",
+    "ART",
+    "  printf \"${N}${W}  UzairTechGuide${N} ${M}| Android SAF Launcher${N}\\n\"",
+    "  printf \"${Y}  ------------------------------------------${N}\\n\"",
+    "  printf \"${W}  Info :${N} Opens Android Stock Files (DocumentsUI)\\n\"",
+    "  printf \"${R}  YT   :${N} Subscribe -> ${C}youtube.com/@UzairTechGuide${N}\\n\"",
+    "  printf \"${Y}  ------------------------------------------${N}\\n\\n\"",
+    "}",
+    "",
+    "saf_open() {",
+    "  saf_banner",
+    "  local C='\\033[1;36m' G='\\033[1;32m' R='\\033[1;31m' Y='\\033[1;33m' D='\\033[0;37m' N='\\033[0m'",
+    "  local i=0 total=3",
+    "  for c in \\",
+    "    \"am start -a android.intent.action.VIEW -d content://com.android.externalstorage.documents/root/primary -t vnd.android.document/root\" \\",
+    "    \"am start -n com.google.android.documentsui/.files.FilesActivity\" \\",
+    "    \"am start -n com.android.documentsui/.files.FilesActivity\"; do",
+    "    i=$((i+1))",
+    "    printf \"${C}[%d/%d] Trying:${N}\\n  %s\\n\" \"$i\" \"$total\" \"$c\"",
+    "    out=$($c 2>&1)",
+    "    rc=$?",
+    "    [ -n \"$out\" ] && printf \"${D}  -> %s${N}\\n\" \"$out\"",
+    "    if [ $rc -eq 0 ] && ! echo \"$out\" | grep -qiE \"error|exception\"; then",
+    "      printf \"${G}[OK] SAF launched on method %d!${N}\\n\" \"$i\"",
+    "      return 0",
+    "    fi",
+    "    printf \"${R}[FAIL rc=%d] Method %d failed, trying next...${N}\\n\\n\" \"$rc\" \"$i\"",
+    "  done",
+    "  printf \"${Y}[!] Could not launch SAF on this ROM.${N}\\n\"",
+    "  return 1",
+    "}",
+    "EOF",
+    "source ~/.bashrc && saf_banner && printf \"\\033[1;32m[OK] Saved to ~/.bashrc! Type saf_open anytime to launch.\\033[0m\\n\""
+  ];
+
+  const INSTALLER=INSTALLER_LINES.join('\n')+'\n';
+
+  const $=id=>document.getElementById(id);
+  const preview=$('installer-preview');
+  const status=$('copy-status');
+  const copyBtn=$('copy-installer');
+  const modal=$('fallback-modal');
+  const fbText=$('fallback-text');
+
+  /* Show the script on the page so people can read it before copying */
+  preview.textContent=INSTALLER;
+
+  function setStatus(message,kind){
+    status.textContent=message;
+    status.className='copy-status'+(kind?' '+kind:'');
+  }
+
+  function flashButton(text){
+    const old=copyBtn.textContent;
+    copyBtn.textContent=text;
+    setTimeout(()=>{ copyBtn.textContent=old; },1800);
+  }
+
+  /* Method 1: modern async Clipboard API (needs a secure context) */
+  function tryAsyncClipboard(text){
+    if(!(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext)){
+      return Promise.reject(new Error('unavailable'));
+    }
+    return navigator.clipboard.writeText(text);
+  }
+
+  /* Method 2: hidden textarea + execCommand (works on older browsers and many
+     non-HTTPS contexts) */
+  function tryExecCommand(text){
+    return new Promise((resolve,reject)=>{
+      const ta=document.createElement('textarea');
+      ta.value=text;
+      ta.setAttribute('readonly','');
+      ta.setAttribute('aria-hidden','true');
+      ta.style.position='fixed';
+      ta.style.top='0';
+      ta.style.left='0';
+      ta.style.width='1px';
+      ta.style.height='1px';
+      ta.style.opacity='0';
+      ta.style.fontSize='16px';
+      document.body.appendChild(ta);
+
+      const range=document.createRange();
+      range.selectNodeContents(ta);
+      const sel=window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      ta.setSelectionRange(0,text.length);
+
+      let ok=false;
+      try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+
+      sel.removeAllRanges();
+      ta.remove();
+
+      ok ? resolve() : reject(new Error('execCommand failed'));
+    });
+  }
+
+  /* Method 3: a legacy selection on the visible preview block, then copy */
+  function trySelectPreview(){
+    return new Promise((resolve,reject)=>{
+      try{
+        const range=document.createRange();
+        range.selectNodeContents(preview);
+        const sel=window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        const ok=document.execCommand('copy');
+        sel.removeAllRanges();
+        ok ? resolve() : reject(new Error('preview copy failed'));
+      }catch(e){
+        reject(e);
+      }
+    });
+  }
+
+  function openManual(){
+    fbText.value=INSTALLER;
+    modal.hidden=false;
+    setTimeout(()=>{
+      fbText.focus();
+      fbText.select();
+      fbText.setSelectionRange(0,fbText.value.length);
+    },60);
+  }
+
+  function closeManual(){
+    modal.hidden=true;
+  }
+
+  /* Orchestrate: try each method in order, stop at the first success */
+  async function copyInstaller(){
+    setStatus('Copying…','');
+
+    const attempts=[
+      ['Clipboard API',()=>tryAsyncClipboard(INSTALLER)],
+      ['Hidden copy',()=>tryExecCommand(INSTALLER)],
+      ['Preview copy',()=>trySelectPreview()]
+    ];
+
+    for(const [name,fn] of attempts){
+      try{
+        await fn();
+        setStatus('Copied! Now paste it into Termux.','');
+        flashButton('Copied!');
+        return;
+      }catch(err){
+        /* fall through to the next method */
+      }
+    }
+
+    setStatus('Automatic copy was blocked on this browser. Opening the manual copy box.','warn-txt');
+    openManual();
+  }
+
+  copyBtn.addEventListener('click',copyInstaller);
+  $('show-manual').addEventListener('click',openManual);
+  $('fallback-close').addEventListener('click',closeManual);
+  $('fallback-select').addEventListener('click',()=>{
+    fbText.focus();
+    fbText.select();
+    fbText.setSelectionRange(0,fbText.value.length);
+    try{ document.execCommand('copy'); setStatus('Copied from the manual box.',''); }catch(e){}
+  });
+
+  modal.addEventListener('click',event=>{
+    if(event.target===modal){ closeManual(); }
+  });
+
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !modal.hidden){ closeManual(); }
+  });
+})();
+</script>
+
+</body>
+</html>
